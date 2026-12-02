@@ -1,69 +1,199 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ProductGrid } from "@/components/product-grid";
+import { SectionHeading } from "@/components/section-heading";
+import {
+  atelierBanner,
+  collections,
+  hero,
+  services,
+  stories,
+} from "@/lib/catalog";
+import { getNewArrivals } from "@/db/queries/products";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="flex-1">
+      <Hero />
+      <Intro />
+      <Collections />
+      <NewArrivals />
+      <Stories />
+      <AtelierBanner />
+    </main>
+  );
+}
+
+function Hero() {
+  return (
+    <section aria-labelledby="hero-title" className="relative">
+      <div className="media-hero w-full md:max-h-[calc(100svh-var(--header-height))]">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src={hero.image.src}
+          alt={hero.image.alt}
+          fill
+          preload
+          sizes="100vw"
+          className="object-[60%_30%]"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        {/* Scrim keeps overlaid type legible on any photograph. */}
+        <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 pb-10 text-paper md:pb-16">
+        <div className="container-page">
+          <div className="stack max-w-[44rem] gap-5">
+            <p className="eyebrow">{hero.eyebrow}</p>
+            <h1 id="hero-title" className="text-display">
+              {hero.title}
+            </h1>
+            <p className="max-w-sm text-body-lg text-paper/85">{hero.body}</p>
+            <div className="cluster mt-2">
+              <Link href={hero.cta.href} className="btn btn-inverse">
+                {hero.cta.label}
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+    </section>
+  );
+}
+
+function Intro() {
+  return (
+    <section className="container-prose section text-center">
+      <p className="eyebrow text-muted">Since the first stitch</p>
+      <p className="mt-6 text-title font-normal">
+        Every Atelier piece begins at a cutting table, not a trend report.
+        Materials are chosen to age well, and each garment is finished by hand.
+      </p>
+    </section>
+  );
+}
+
+function Collections() {
+  return (
+    <section aria-labelledby="collections-title" className="container-page">
+      <SectionHeading id="collections-title" title="Shop by category" />
+      <ul className="grid grid-cols-2 gap-x-grid gap-y-8 lg:grid-cols-4">
+        {collections.map((collection) => (
+          <li key={collection.slug}>
+            <Link href={collection.href} className="group block">
+              <div className="media-editorial media-zoom">
+                <Image
+                  src={collection.image.src}
+                  alt={collection.image.alt}
+                  fill
+                  sizes="(min-width: 64rem) 25vw, 50vw"
+                />
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <span className="text-title">{collection.name}</span>
+                <span className="eyebrow hidden text-muted transition-colors group-hover:text-ink sm:inline">
+                  Shop now
+                </span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function NewArrivals() {
+  const newArrivals = await getNewArrivals();
+
+  return (
+    <section aria-labelledby="arrivals-title" className="container-page section">
+      <SectionHeading
+        id="arrivals-title"
+        title="New arrivals"
+        link={{ label: "View all", href: "/new" }}
+      />
+      <ProductGrid products={newArrivals} />
+    </section>
+  );
+}
+
+function Stories() {
+  return (
+    <div className="stack gap-section pb-section">
+      {stories.map((story, index) => (
+        <section
+          key={story.title}
+          aria-labelledby={`story-${index}`}
+          className="grid-split items-center"
+        >
+          <div
+            className={`media-editorial md:aspect-auto md:min-h-[min(52rem,90svh)] md:self-stretch ${
+              index % 2 === 1 ? "md:order-last" : ""
+            }`}
           >
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              src={story.image.src}
+              alt={story.image.alt}
+              fill
+              sizes="(min-width: 48rem) 50vw, 100vw"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </div>
+          <div className="stack mx-auto max-w-md gap-5 px-gutter py-6 text-center md:py-0">
+            <p className="eyebrow text-muted">{story.eyebrow}</p>
+            <h2 id={`story-${index}`} className="text-headline">
+              {story.title}
+            </h2>
+            <p className="text-body-lg text-muted">{story.body}</p>
+            <div className="mt-3 flex justify-center">
+              <Link href={story.cta.href} className="btn btn-secondary">
+                {story.cta.label}
+              </Link>
+            </div>
+          </div>
+        </section>
+      ))}
     </div>
+  );
+}
+
+function AtelierBanner() {
+  return (
+    <section aria-labelledby="atelier-title">
+      <div className="relative">
+        <div className="media-hero w-full md:max-h-[44rem]">
+          <Image
+            src={atelierBanner.image.src}
+            alt={atelierBanner.image.alt}
+            fill
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/40" />
+        </div>
+        <div className="absolute inset-0 grid place-items-center px-gutter text-center text-paper">
+          <div className="stack max-w-xl items-center gap-5">
+            <p className="eyebrow">{atelierBanner.eyebrow}</p>
+            <h2 id="atelier-title" className="text-headline">
+              {atelierBanner.title}
+            </h2>
+            <p className="text-body-lg text-paper/85">{atelierBanner.body}</p>
+            <Link
+              href={atelierBanner.cta.href}
+              className="btn btn-inverse mt-2"
+            >
+              {atelierBanner.cta.label}
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <ul className="container-page grid gap-10 pt-section md:grid-cols-3 md:gap-8">
+        {services.map((service) => (
+          <li key={service.title} className="stack gap-3 pt-6 hairline-t">
+            <h3 className="eyebrow">{service.title}</h3>
+            <p className="text-body text-muted">{service.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
